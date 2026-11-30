@@ -1,4 +1,3 @@
-
 import time
 from datetime import datetime
 from pathlib import Path
@@ -33,120 +32,171 @@ def capturar_tela(navegador, resultado):
         print("\nNão foi possível salvar a evidência.")
 
 
-def test_multiplos_produtos_carrinho():
+def test_adicionar_dois_produtos():
 
     navegador = webdriver.Chrome()
-    espera = WebDriverWait(navegador, 15)
+    espera = WebDriverWait(navegador, 20)
 
     try:
         navegador.maximize_window()
 
-        # Acessar a Amazon
         navegador.get("https://www.amazon.com.br/")
         time.sleep(2)
 
-        # Pesquisar o primeiro produto
+        # Acessar a conta
+        botao_login = navegador.find_element(
+            By.ID, "nav-link-accountList"
+        )
+        botao_login.click()
+
+        campo_usuario = navegador.find_element(
+            By.ID, "ap_email_login"
+        )
+        campo_usuario.send_keys("unicuritibaaula3flavio@hotmail.com")
+
+        botao_email = navegador.find_element(
+            By.ID, "continue"
+        )
+        botao_email.click()
+        time.sleep(2)
+
+        # Preenche a senha
+        campo_senha = navegador.find_element(
+            By.ID, "ap_password"
+        )
+        campo_senha.send_keys("A3flavio1!")
+
+        botao_entrar = navegador.find_element(
+            By.ID, "signInSubmit"
+        )
+        botao_entrar.click()
+        time.sleep(2)
+
+        # Pesquisar produtos
         campo_pesquisa = espera.until(
             EC.presence_of_element_located(
                 (By.ID, "twotabsearchtextbox")
             )
         )
 
-        campo_pesquisa.send_keys("Mouse Logitech")
+        campo_pesquisa.send_keys("Notebook")
 
         botao_pesquisar = navegador.find_element(
             By.ID, "nav-search-submit-button"
         )
         botao_pesquisar.click()
 
-        # Selecionar o primeiro produto
-        primeiro_produto = espera.until(
-            EC.element_to_be_clickable(
-                (By.XPATH, "(//div[@data-component-type='s-search-result']//h2/a)[1]")
+        # Aguardar os resultados da pesquisa
+        espera.until(
+            EC.presence_of_element_located(
+                (By.ID, "s-refinements")
             )
         )
 
-        primeiro_produto.click()
+        produtos = espera.until(
+            EC.presence_of_all_elements_located((
+                By.XPATH,
+                "//div[@data-component-type='s-search-result' "
+                "and @data-asin]"
+            ))
+        )
+
+        if len(produtos) < 2:
+            raise Exception(
+                "Não foram encontrados dois produtos na pesquisa."
+            )
+
+        # Localizar o produto
+        produto = espera.until(
+            EC.presence_of_element_located((
+                By.XPATH,
+                "//div[@cel_widget_id='MAIN-SEARCH_RESULTS-6']"
+            ))
+        )
+        
+        # Abrir o produto
+        link_produto = produto.find_element(
+                By.XPATH,
+                    ".//h2/ancestor::a"
+            )
+        
+        link_produto.click()
 
         # Adicionar o primeiro produto ao carrinho
-        botao_adicionar = espera.until(
-            EC.element_to_be_clickable(
-                (By.ID, "add-to-cart-button")
-            )
-        )
-
-        botao_adicionar.click()
-        time.sleep(3)
-
-        # Retornar à página inicial
-        navegador.get("https://www.amazon.com.br/")
-
-        # Pesquisar o segundo produto
-        campo_pesquisa = espera.until(
-            EC.presence_of_element_located(
-                (By.ID, "twotabsearchtextbox")
-            )
-        )
-
-        campo_pesquisa.send_keys("Teclado Logitech")
-
-        botao_pesquisar = navegador.find_element(
-            By.ID, "nav-search-submit-button"
-        )
-        botao_pesquisar.click()
-
-        # Selecionar o segundo produto
-        segundo_produto = espera.until(
-            EC.element_to_be_clickable(
-                (By.XPATH, "(//div[@data-component-type='s-search-result']//h2/a)[1]")
-            )
-        )
-
-        segundo_produto.click()
-
-        # Adicionar o segundo produto ao carrinho
-        botao_adicionar = espera.until(
-            EC.element_to_be_clickable(
-                (By.ID, "add-to-cart-button")
-            )
-        )
-
-        botao_adicionar.click()
-        time.sleep(3)
-
-        # Acessar o carrinho
         botao_carrinho = espera.until(
             EC.element_to_be_clickable(
-                (By.ID, "nav-cart")
+                (By.ID, "add-to-cart-button")
             )
         )
 
         botao_carrinho.click()
+        time.sleep(3)
 
-        # Aguardar os produtos do carrinho
-        produtos_carrinho = espera.until(
-            EC.presence_of_all_elements_located(
-                (By.XPATH, "//div[@data-item-index]")
+        # Voltar para a pesquisa
+        navegador.get(
+            "https://www.amazon.com.br/s?k=Notebook"
+        )
+
+        espera.until(
+            EC.presence_of_element_located(
+                (By.ID, "s-refinements")
             )
         )
 
-        # Verificar a quantidade de produtos
-        assert len(produtos_carrinho) >= 2, (
-            "O carrinho não apresentou os dois produtos adicionados."
+        produtos = espera.until(
+            EC.presence_of_all_elements_located((
+                By.XPATH,
+                "//div[@data-component-type='s-search-result' "
+                "and @data-asin]"
+            ))
         )
 
-        print("\nOs produtos foram adicionados ao carrinho!")
-        print(
-            f"Quantidade de produtos encontrados: "
-            f"{len(produtos_carrinho)}"
+        if len(produtos) < 2:
+            raise Exception(
+                "Não foi possível localizar outro produto."
+            )
+
+        # Localizar segundo produto
+        produto = espera.until(
+                EC.presence_of_element_located((
+                    By.XPATH,
+                    "//div[@cel_widget_id='MAIN-SEARCH_RESULTS-5']"
+                ))
+            )
+        
+        # Abrir o produto
+        link_produto = produto.find_element(
+                By.XPATH,
+                ".//h2/ancestor::a"
+            )
+        
+        link_produto.click()
+
+        # Adicionar o segundo produto ao carrinho
+        botao_carrinho = espera.until(
+            EC.element_to_be_clickable(
+                (By.ID, "add-to-cart-button")
+            )
         )
 
-        # Capturar evidência
+        botao_carrinho.click()
+        time.sleep(3)
+
+        # Acessar o carrinho
+        navegador.get(
+            "https://www.amazon.com.br/gp/cart/view.html"
+        )
+
+        espera.until(
+            EC.presence_of_element_located(
+                (By.ID, "sc-active-cart")
+            )
+        )
+
         capturar_tela(navegador, "sucesso")
 
     except Exception:
         capturar_tela(navegador, "falha")
-
         raise
 
     finally:

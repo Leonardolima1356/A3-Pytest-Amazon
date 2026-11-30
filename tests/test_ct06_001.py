@@ -1,4 +1,3 @@
-
 import time
 from datetime import datetime
 from pathlib import Path
@@ -33,10 +32,10 @@ def capturar_tela(navegador, resultado):
         print("\nNão foi possível salvar a evidência.")
 
 
-def test_visualizar_avaliacoes():
+def test_acessar_avaliacoes():
 
     navegador = webdriver.Chrome()
-    espera = WebDriverWait(navegador, 15)
+    espera = WebDriverWait(navegador, 10)
 
     try:
         navegador.maximize_window()
@@ -45,29 +44,68 @@ def test_visualizar_avaliacoes():
         navegador.get("https://www.amazon.com.br/")
         time.sleep(2)
 
-        # Localizar a barra de pesquisa
+        botao_login = navegador.find_element(By.ID, "nav-link-accountList")
+        botao_login.click()
+        
+        campo_usuario = navegador.find_element(By.ID, "ap_email_login")
+        campo_usuario.send_keys("unicuritibaaula3flavio@hotmail.com")
+        
+        botao_email = navegador.find_element(By.ID, "continue")
+        botao_email.click()
+        time.sleep(2)
+        
+        # Preenche a senha
+        campo_senha = navegador.find_element(By.ID, "ap_password")
+        campo_senha.send_keys("A3flavio1!")
+        
+        botao_entrar = navegador.find_element(By.ID, "signInSubmit")
+        botao_entrar.click()
+        time.sleep(2)
+
+        # Pesquisar produto
         campo_pesquisa = espera.until(
             EC.presence_of_element_located(
                 (By.ID, "twotabsearchtextbox")
             )
         )
 
-        # Pesquisar um produto
-        campo_pesquisa.send_keys("Mouse Logitech")
+        campo_pesquisa.send_keys("Notebook")
 
         botao_pesquisar = navegador.find_element(
             By.ID, "nav-search-submit-button"
         )
         botao_pesquisar.click()
 
-        # Aguardar os resultados da pesquisa
-        primeiro_produto = espera.until(
-            EC.element_to_be_clickable(
-                (By.XPATH, "(//div[@data-component-type='s-search-result']//h2/a)[1]")
+        # Aguardar os resultados
+        espera.until(
+            EC.presence_of_element_located(
+                (By.ID, "s-refinements")
             )
         )
 
-        primeiro_produto.click()
+        produto = espera.until(
+            EC.presence_of_all_elements_located((
+                By.XPATH,
+                "//div[@data-component-type='s-search-result' "
+                "and @data-asin]"
+            ))
+        )
+
+        # Localizar o produto
+        produto = espera.until(
+            EC.presence_of_element_located((
+                By.XPATH,
+                "//div[@cel_widget_id='MAIN-SEARCH_RESULTS-7']"
+            ))
+        )
+
+        # Abrir o produto
+        link_produto = produto.find_element(
+            By.XPATH,
+            ".//h2/ancestor::a"
+        )
+
+        link_produto.click()
 
         # Aguardar a página do produto
         espera.until(
@@ -76,43 +114,27 @@ def test_visualizar_avaliacoes():
             )
         )
 
-        # Localizar a avaliação geral do produto
-        avaliacao_geral = espera.until(
+        # Localizar o link das avaliações pelo ícone
+        link_avaliacoes = espera.until(
+            EC.element_to_be_clickable((
+                By.XPATH,
+                "//i[contains(@class, 'a-icon-touch-link')]/ancestor::a"
+            ))
+        )
+
+        link_avaliacoes.click()
+
+        # Aguardar a seção de avaliações
+        espera.until(
             EC.presence_of_element_located(
-                (By.ID, "acrPopover")
+                (By.ID, "reviewsMedley")
             )
         )
 
-        assert avaliacao_geral.is_displayed(), (
-            "A avaliação geral do produto não foi apresentada."
-        )
-
-        # Localizar a quantidade de avaliações
-        quantidade_avaliacoes = navegador.find_element(
-            By.ID, "acrCustomerReviewText"
-        )
-
-        assert quantidade_avaliacoes.is_displayed(), (
-            "A quantidade de avaliações não foi apresentada."
-        )
-
-        # Acessar a seção de avaliações
-        quantidade_avaliacoes.click()
-
-        time.sleep(3)
-
-        print("\nAvaliações do produto acessadas com sucesso!")
-        print(
-            f"Informação apresentada: "
-            f"{quantidade_avaliacoes.text}"
-        )
-
-        # Capturar evidência
         capturar_tela(navegador, "sucesso")
 
     except Exception:
         capturar_tela(navegador, "falha")
-
         raise
 
     finally:

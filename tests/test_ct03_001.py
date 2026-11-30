@@ -61,17 +61,11 @@ def test_busca_produto():
         botao_pesquisar.click()
 
         # Aguardar os resultados da pesquisa
-        resultados = espera.until(
+        espera.until(
             EC.presence_of_all_elements_located(
                 (By.XPATH, "//div[@data-component-type='s-search-result']")
             )
         )
-
-        # Validar os resultados apresentados
-        assert len(resultados) > 0, "Nenhum produto foi encontrado."
-
-        print("\nPesquisa realizada com sucesso!")
-        print(f"Quantidade de resultados encontrados: {len(resultados)}")
 
         # Capturar evidência
         capturar_tela(navegador, "sucesso")

@@ -1,4 +1,3 @@
-
 import time
 from datetime import datetime
 from pathlib import Path
@@ -8,21 +7,17 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-
 def capturar_tela(navegador, resultado):
 
-    # Salvar evidência
+    #Salvar evidência
     pasta_raiz = Path(__file__).resolve().parent.parent
     pasta_evidencias = pasta_raiz / "evidencias"
-    pasta_evidencias.mkdir(parents=True, exist_ok=True)
-
     data_hora = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
     caminho_imagem = (
         pasta_evidencias
         / f"ct05_001_{resultado}_{data_hora}.png"
     )
-
     imagem_salva = navegador.save_screenshot(
         str(caminho_imagem)
     )
@@ -32,85 +27,92 @@ def capturar_tela(navegador, resultado):
     else:
         print("\nNão foi possível salvar a evidência.")
 
-
-def test_adicionar_produto_carrinho():
-
+def test_criacao_conta():
     navegador = webdriver.Chrome()
-    espera = WebDriverWait(navegador, 15)
+    espera = WebDriverWait(navegador, 20)
 
     try:
         navegador.maximize_window()
 
-        # Acessar a Amazon
         navegador.get("https://www.amazon.com.br/")
+        time.sleep(2)
+
+        botao_login = navegador.find_element(By.ID, "nav-link-accountList")
+        botao_login.click()
+
+        campo_usuario = navegador.find_element(By.ID, "ap_email_login")
+        campo_usuario.send_keys("unicuritibaaula3flavio@hotmail.com")
+
+        botao_email = navegador.find_element(By.ID, "continue")
+        botao_email.click()
+        time.sleep(2)
+
+        # Preenche a senha
+        campo_senha = navegador.find_element(By.ID, "ap_password")
+        campo_senha.send_keys("A3flavio1!")
+
+        botao_entrar = navegador.find_element(By.ID, "signInSubmit")
+        botao_entrar.click()
         time.sleep(2)
 
         # Pesquisar um produto
         campo_pesquisa = espera.until(
             EC.presence_of_element_located(
                 (By.ID, "twotabsearchtextbox")
+                )
             )
-        )
 
-        campo_pesquisa.send_keys("Mouse Logitech")
+        campo_pesquisa.send_keys("Notebook")
 
         botao_pesquisar = navegador.find_element(
-            By.ID, "nav-search-submit-button"
-        )
+                By.ID, "nav-search-submit-button"
+            )
         botao_pesquisar.click()
 
         # Aguardar os resultados da pesquisa
-        primeiro_produto = espera.until(
-            EC.element_to_be_clickable(
-                (By.XPATH, "(//div[@data-component-type='s-search-result']//h2/a)[1]")
+        espera.until(
+            EC.presence_of_element_located(
+                (By.ID, "s-refinements")
+                )
             )
+
+        # Localizar a imagem do primeiro produto
+        produtos = espera.until(
+            EC.presence_of_all_elements_located((
+                By.XPATH,
+                "//div[@data-component-type='s-search-result']"
+            ))
         )
 
-        primeiro_produto.click()
+        # Abrir o produto
+        primeiro_produto = produtos[0]
+        link_produto = primeiro_produto.find_element(
+            By.XPATH,
+            ".//h2/ancestor::a"
+        )
+        link_produto.click()
 
         # Aguardar a página do produto
-        botao_adicionar = espera.until(
+        espera.until(
+            EC.presence_of_element_located((By.ID, "productTitle"))
+        )
+
+        # Adicionar ao carrinho
+        botao_carrinho = espera.until(
             EC.element_to_be_clickable(
                 (By.ID, "add-to-cart-button")
             )
         )
-
-        # Adicionar produto ao carrinho
-        botao_adicionar.click()
-
+        botao_carrinho.click()
         time.sleep(3)
 
-        # Acessar o carrinho
-        botao_carrinho = espera.until(
-            EC.element_to_be_clickable(
-                (By.ID, "nav-cart")
-            )
-        )
-
-        botao_carrinho.click()
-
-        # Verificar se o produto foi adicionado
-        produto_carrinho = espera.until(
-            EC.presence_of_element_located(
-                (By.ID, "sc-active-cart")
-            )
-        )
-
-        assert produto_carrinho.is_displayed(), (
-            "O carrinho não apresentou os produtos adicionados."
-        )
-
-        print("\nProduto adicionado ao carrinho com sucesso!")
-
-        # Capturar evidência
         capturar_tela(navegador, "sucesso")
-
+        
     except Exception:
         capturar_tela(navegador, "falha")
-
+        
         raise
-
+        
     finally:
         print("\nO navegador será fechado em 5 segundos...")
-        time.sleep(5)
         navegador.quit()

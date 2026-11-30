@@ -1,4 +1,3 @@
-
 import time
 from datetime import datetime
 from pathlib import Path
@@ -33,7 +32,7 @@ def capturar_tela(navegador, resultado):
         print("\nNão foi possível salvar a evidência.")
 
 
-def test_acesso_cadastro_produto():
+def test_criacao_conta():
 
     navegador = webdriver.Chrome()
     espera = WebDriverWait(navegador, 20)
@@ -41,62 +40,85 @@ def test_acesso_cadastro_produto():
     try:
         navegador.maximize_window()
 
-        # Acessar a Amazon
         navegador.get("https://www.amazon.com.br/")
         time.sleep(2)
 
-        # Acessar a área de vendas
-        navegador.get("https://www.amazon.com.br/b?node=17877554011")
+        # Acessar a conta
+        botao_login = navegador.find_element(
+            By.ID, "nav-link-accountList"
+        )
+        botao_login.click()
+
+        campo_usuario = navegador.find_element(
+            By.ID, "ap_email_login"
+        )
+        campo_usuario.send_keys("unicuritibaaula3flavio@hotmail.com")
+
+        botao_email = navegador.find_element(
+            By.ID, "continue"
+        )
+        botao_email.click()
+        time.sleep(2)
+
+        # Preenche a senha
+        campo_senha = navegador.find_element(
+            By.ID, "ap_password"
+        )
+        campo_senha.send_keys("A3flavio1!")
+
+        botao_entrar = navegador.find_element(
+            By.ID, "signInSubmit"
+        )
+        botao_entrar.click()
+        time.sleep(2)
+
+        # Acessar as listas
+        botao_login2 = espera.until(
+            EC.element_to_be_clickable(
+                (By.ID, "nav-link-accountList")
+            )
+        )
+        botao_login2.click()
+        time.sleep(2)
+
+        # Procurar a lista
+        botao_lista = espera.until(
+            EC.element_to_be_clickable((
+                By.XPATH,
+                "//a[contains(@href, '/hz/wishlist/ls/')]"
+            ))
+        )
 
         time.sleep(3)
+        botao_lista.click()
+        time.sleep(3)
 
-        # Localizar informações da página de vendas
-        pagina_vendas = espera.until(
-            EC.presence_of_element_located(
-                (By.TAG_NAME, "body")
+        # Criar uma nova lista
+        botao_criar_lista = espera.until(
+            EC.element_to_be_clickable(
+                (By.ID, "createList")
             )
         )
+        time.sleep(2)
+        botao_criar_lista.click()
+        time.sleep(2)
 
-        assert pagina_vendas.is_displayed(), (
-            "A página de vendas não foi carregada."
+        # Salvar a lista
+        botao_salvar = espera.until(
+            EC.element_to_be_clickable((
+                By.XPATH,
+                "//input[@aria-labelledby='lists-desktop-create-list-label']"
+            ))
         )
 
-        # Procurar opção para iniciar o cadastro de produtos
-        botoes_cadastro = navegador.find_elements(
-            By.XPATH,
-            "//a[contains(translate(text(), "
-            "'ABCDEFGHIJKLMNOPQRSTUVWXYZ', "
-            "'abcdefghijklmnopqrstuvwxyz'), 'comece')]"
-            " | "
-            "//a[contains(translate(text(), "
-            "'ABCDEFGHIJKLMNOPQRSTUVWXYZ', "
-            "'abcdefghijklmnopqrstuvwxyz'), 'vender')]"
-            " | "
-            "//button[contains(translate(text(), "
-            "'ABCDEFGHIJKLMNOPQRSTUVWXYZ', "
-            "'abcdefghijklmnopqrstuvwxyz'), 'comece')]"
-        )
+        time.sleep(2)
+        botao_salvar.click()
+        time.sleep(3)
 
-        print("\nPágina de vendas acessada com sucesso!")
-
-        if botoes_cadastro:
-            print("Opção relacionada ao cadastro de vendas encontrada.")
-
-            capturar_tela(navegador, "sucesso")
-
-        else:
-            print(
-                "A página foi carregada, mas não foi localizada "
-                "uma opção de cadastro pelos seletores utilizados."
-            )
-
-            capturar_tela(navegador, "falha")
-
-            assert False, "Opção de cadastro não encontrada."
+        capturar_tela(navegador, "sucesso")
 
     except Exception:
         capturar_tela(navegador, "falha")
-
         raise
 
     finally:
