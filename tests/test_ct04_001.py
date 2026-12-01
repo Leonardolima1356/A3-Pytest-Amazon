@@ -76,9 +76,7 @@ def test_filtragem_produtos():
 
         # Marcar os filtros da barra lateral
         filtros = ["Lenovo", "Novo", "Bluetooth"]
-
         for filtro in filtros:
-
             # Localizar a opção dentro da barra lateral
             opcao_filtro = espera.until(
                 EC.element_to_be_clickable(
@@ -90,13 +88,9 @@ def test_filtragem_produtos():
                     )
                 )
             )
-            # Marcar o filtro
             opcao_filtro.click()
-
-            # Aguardar a atualização dos resultados
             time.sleep(3)
-
-        # Aguardar a apresentação dos resultados filtrados
+            
         espera.until(
             EC.presence_of_all_elements_located(
                 (
