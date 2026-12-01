@@ -51,8 +51,6 @@ def test_busca_produto():
                 (By.ID, "twotabsearchtextbox")
             )
         )
-
-        # Pesquisar um produto
         campo_pesquisa.send_keys("Notebook")
 
         botao_pesquisar = navegador.find_element(
