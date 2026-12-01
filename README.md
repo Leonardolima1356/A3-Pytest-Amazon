@@ -2,7 +2,7 @@
 
 Projeto A3 - Amazon
 
--- EM ANDAMENTO --
+Realizado em aula presencial na faculdade.
 
 Leonardo Gabriel Rodrigues de Lima
 
