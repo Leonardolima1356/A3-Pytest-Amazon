@@ -12,8 +12,7 @@ def capturar_tela(navegador, resultado):
 
     # Salvar evidência
     pasta_raiz = Path(__file__).resolve().parent.parent
-    pasta_evidencias = pasta_raiz / "evidencias"
-    pasta_evidencias.mkdir(parents=True, exist_ok=True)
+    pasta_evidencias = pasta_raiz / "evidencia"
 
     data_hora = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
 
